@@ -1,0 +1,15 @@
+{
+"name": "발표 쫄보 탈출기",
+"short_name": "발표코치",
+"start_url": "index.html",
+"display": "standalone",
+"background_color": "#f1f5f9",
+"theme_color": "#2563eb",
+"icons": [
+{
+"src": "https://cdn-icons-png.flaticon.com/512/2991/2991174.png",
+"sizes": "512x512",
+"type": "image/png"
+}
+]
+}

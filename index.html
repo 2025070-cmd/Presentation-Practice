@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>발표 쫄보 탈출기 - AI 발표 코치</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <style>
+    :root {
+      --bg-color: #f1f5f9;
+      --card-bg: #ffffff;
+      --sub-bg: #f8fafc;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border-color: #e2e8f0;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --danger-light: #fee2e2;
+      --warning: #f59e0b;
+      --warning-light: #fef3c7;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark-mode {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --sub-bg: #0f172a;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-light: rgba(59, 130, 246, 0.15);
+      --primary-border: rgba(59, 130, 246, 0.35);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --border-color: #334155;
+      --danger-light: rgba(239, 68, 68, 0.18);
+      --warning-light: rgba(245, 158, 11, 0.18);
+      --success-light: rgba(16, 185, 129, 0.18);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { 
+      background: var(--bg-color); 
+      color: var(--text-main); 
+      margin: 0; 
+      padding: 24px; 
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* 브라우저 지원 안내 배너 */
+    .browser-banner {
+      display: none;
+      max-width: 1200px;
+      margin: 0 auto 16px auto;
+      padding: 12px 18px;
+      background: var(--warning-light);
+      border: 1px solid var(--warning);
+      color: #b45309;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+    }
+    body.dark-mode .browser-banner { color: #fcd34d; }
+
+    /* 헤더 */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto 24px auto;
+      padding: 16px 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: opacity 0.3s ease;
+    }
+    .logo-area { display: flex; align-items: center; gap: 12px; }
+    .logo-badge { 
+      background: var(--primary); 
+      color: white; 
+      padding: 8px 12px; 
+      border-radius: 8px; 
+      font-weight: 800; 
+      font-size: 18px; 
+    }
+    .app-title { font-size: 20px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .icon-btn:hover { 
+      background: var(--primary-light); 
+      color: var(--primary); 
+      border-color: var(--primary-border);
+    }
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--primary-border);
+      font-size: 15px;
+      transition: background 0.15s ease;
+    }
+    .user-avatar:hover { opacity: 0.85; }
+
+    /* 대시보드 2열 그리드 */
+    .dashboard-container {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .dashboard-container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      transition: opacity 0.3s ease;
+    }
+
+    /* 집중 모드 (Zen Mode): 녹음 중 우측 컬럼과 헤더 흐리게 처리 */
+    body.zen-active header,
+    body.zen-active .right-column {
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    /* 타이틀 & 목표시간 & 타이머 */
+    .title-timer-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .title-input {
+      flex: 1;
+      min-width: 150px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      background: var(--sub-bg);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+    .title-input:focus { border-color: var(--primary); background: var(--card-bg); }
+    
+    .target-time-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--sub-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+    .target-input {
+      width: 42px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 3px 4px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--card-bg);
+      outline: none;
+    }
+    .target-input:focus { border-color: var(--primary); }
+
+    .timer-badge {
+      background: var(--primary-light);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      border: 1px solid var(--primary-border);
+      transition: all 0.2s ease;
+    }
+    .timer-badge.warning {
+      background: var(--warning-light);
+      color: #b45309;
+      border-color: var(--warning);
+    }
+    body.dark-mode .timer-badge.warning { color: #fcd34d; }
+    .timer-badge.overtime {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* 내 원고(큐카드) 접이식 영역 */
+    .script-prep-box {
+      margin-bottom: 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--sub-bg);
+      overflow: hidden;
+    }
+    .script-prep-toggle {
+      width: 100%;
+      padding: 9px 14px;
+      background: none;
+      border: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .script-prep-toggle:hover { color: var(--primary); }
+    .script-prep-content {
+      display: none;
+      padding: 0 14px 12px 14px;
+    }
+    .script-prep-content.open { display: block; }
+    .script-textarea {
+      width: 100%;
+      min-height: 75px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      background: var(--card-bg);
+      color: var(--text-main);
+      resize: vertical;
+      outline: none;
+    }
+    .script-textarea:focus { border-color: var(--primary); }
+
+    /* 녹음 버튼 및 상태 바 */
+    .action-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease;
+    }
+    .action-btn:hover { background: var(--primary-hover); }
+
+    /* 녹음 펄스 애니메이션 */
+    .rec-dot {
+      display: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: pulseRec 1.1s infinite ease-in-out;
+    }
+    @keyframes pulseRec {
+      0%, 100% { transform: scale(0.9); opacity: 0.6; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    /* 실시간 마이크 음량 게이지 */
+    .mic-meter-wrap {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: var(--sub-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+    .mic-meter-label { font-size: 12px; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
+    .mic-meter-track {
+      flex: 1;
+      height: 8px;
+      background: var(--border-color);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .mic-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      border-radius: 999px;
+      transition: width 0.08s ease-out;
+    }
+
+    /* 실시간 대본 & 습관어 하이라이트 창 */
+    .transcript-section { margin-bottom: 16px; }
+    .transcript-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .transcript-legend {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .filler-mark {
+      background: var(--danger-light);
+      color: var(--danger);
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border-bottom: 2px solid var(--danger);
+    }
+    .transcript-box {
+      background: var(--sub-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 105px;
+      max-height: 170px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--text-main);
+      word-break: keep-all;
+    }
+    .interim-text { color: var(--text-sub); opacity: 0.7; }
+
+    /* 통계 항목 카드 + 상태 배지 */
+    .stat-list { display: flex; flex-direction: column; gap: 9px; }
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 15px;
+      background: var(--sub-bg);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      font-size: 14px;
+    }
+    .stat-item .label { font-weight: 600; color: var(--text-sub); }
+    .stat-right { display: flex; align-items: center; gap: 8px; }
+    .stat-item .value { font-weight: 700; color: var(--text-main); font-size: 15px; }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+    .pill-good { background: var(--success-light); color: var(--success); display: inline-block; }
+    .pill-warn { background: var(--warning-light); color: #d97706; display: inline-block; }
+    .pill-bad { background: var(--danger-light); color: var(--danger); display: inline-block; }
+
+    /* 상위 습관어 태그 영역 */
+    .top-fillers-area {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--sub-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+    .top-fillers-title { font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; }
+    .filler-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filler-tag {
+      background: var(--danger-light);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .ai-feedback-box {
+      margin-top: 8px;
+      background: var(--sub-bg);
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-sub);
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0 0 14px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .history-item {
+      padding: 12px 14px;
+      background: var(--sub-bg);
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      transition: all 0.15s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-item:hover, .history-item.selected { 
+      background: var(--card-bg); 
+      border-color: var(--primary); 
+    }
+
+    .del-btn {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: none;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .del-btn:hover { opacity: 0.8; }
+
+    /* 회차별 데이터 및 성장 추이 그래프 */
+    .same-title-container {
+      background: var(--sub-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 210px;
+      max-height: 440px;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+
+    .chart-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .chart-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .sub-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .sub-item:hover { border-color: var(--primary); }
+    .sub-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sub-item-detail {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-sub);
+    }
+    .sub-item-detail.open { display: block; }
+    .saved-speech-box {
+      background: var(--sub-bg);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 6px;
+      color: var(--text-main);
+      font-size: 12.5px;
+    }
+
+    /* 모달 디자인 */
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.5); justify-content: center; align-items: center; z-index: 1000; }
+    .modal-content { background: var(--card-bg); color: var(--text-main); width: 90%; max-width: 430px; padding: 24px; border-radius: 12px; position: relative; box-shadow: var(--shadow-md); border: 1px solid var(--border-color); }
+    .close-btn { position: absolute; top: 16px; right: 16px; background: var(--sub-bg); border: 1px solid var(--border-color); font-size: 13px; cursor: pointer; color: var(--text-sub); border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+
+    .tab-menu { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 2px solid var(--border-color); }
+    .tab-btn { flex: 1; padding: 10px; border: none; background: none; font-weight: 700; cursor: pointer; color: var(--text-sub); font-size: 14px; }
+    .tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+
+    .auth-input {
+      width: 100%;
+      padding: 10px 14px;
+      margin-top: 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      background: var(--sub-bg);
+      color: var(--text-main);
+    }
+    .auth-input:focus { border-color: var(--primary); background: var(--card-bg); }
+
+    .social-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #ffffff;
+      margin-top: 16px;
+    }
+    .social-btn:hover { background: var(--primary-hover); }
+    .logout-btn { background: var(--danger-light); color: var(--danger); border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 12px; }
+
+    .password-wrapper { position: relative; width: 100%; }
+    .toggle-pw-btn {
+      position: absolute; right: 10px; top: 55%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; font-size: 15px; color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 브라우저 음성 인식 미지원 안내 배너 -->
+  <div class="browser-banner" id="browserBanner">
+    <span>⚠️ 현재 브라우저는 실시간 음성 인식을 완벽히 지원하지 않습니다. PC 또는 모바일 Chrome / Edge 브라우저 이용을 권장합니다.</span>
+    <button onclick="document.getElementById('browserBanner').style.display='none'" style="background:none; border:none; font-weight:bold; cursor:pointer; color:inherit;">✖</button>
+  </div>
+
+  <header>
+    <div class="logo-area">
+      <div class="logo-badge">🎙️</div>
+      <div class="app-title">발표 쫄보 탈출기</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggleBtn" onclick="toggleDarkMode()" title="다크 모드 전환">
+        🌙 다크모드
+      </button>
+      <button class="icon-btn" onclick="openManual()">
+        📖 사용설명
+      </button>
+      <div class="user-avatar" id="userAvatarBtn" onclick="openLogin()" title="로그인하기">
+        👤
+      </div>
+    </div>
+  </header>
+
+  <div class="dashboard-container">
+    
+    <!-- 좌측 카드 -->
+    <div class="card">
+      <div class="title-timer-row">
+        <input type="text" id="presentationTitle" class="title-input" placeholder="발표 제목 입력 (예: 자유주제 발표)">
+        <div class="target-time-box" title="목표 발표 시간(분)을 입력하면 80% 경과 및 시간 초과를 알려줍니다">
+          🎯 목표
+          <input type="number" id="targetMinutes" class="target-input" min="0" max="60" placeholder="0">분
+        </div>
+        <div class="timer-badge" id="timerDisplay">00:00</div>
+      </div>
+
+      <!-- 내 원고(큐카드) 접이식 영역 -->
+      <div class="script-prep-box">
+        <button type="button" class="script-prep-toggle" onclick="togglePrepScript()">
+          <span>📄 내 발표 원고(큐카드) 미리 적어두기 & 일치율 비교</span>
+          <span id="prepArrow">▼ 펼치기</span>
+        </button>
+        <div class="script-prep-content" id="prepScriptContent">
+          <textarea id="referenceScript" class="script-textarea" placeholder="준비한 발표 원고를 여기에 붙여넣으면 연습 중 보면서 말할 수 있고, 종료 후 원고 대비 일치율(%)도 분석해 드립니다."></textarea>
+        </div>
+      </div>
+
+      <button class="action-btn" id="recordBtn">
+        <span class="rec-dot" id="recDot"></span>
+        <span id="recordBtnText">🎤 발표 연습 시작하기</span>
+      </button>
+
+      <!-- 실시간 마이크 음량 게이지 -->
+      <div class="mic-meter-wrap" id="micMeterWrap">
+        <span class="mic-meter-label">🎚️ 마이크 입력</span>
+        <div class="mic-meter-track">
+          <div class="mic-meter-fill" id="micMeterFill"></div>
+        </div>
+      </div>
+
+      <p id="statusText" style="text-align: center; color: var(--danger); font-size: 12px; margin: -2px 0 12px 0; font-weight: bold; min-height: 16px;"></p>
+
+      <!-- 실시간 받아쓰기 및 습관어 하이라이트 영역 -->
+      <div class="transcript-section">
+        <div class="transcript-header">
+          <span>📝 실시간 대본 & 습관어 체크</span>
+          <span class="transcript-legend"><span class="filler-mark">습관어</span> 자동 강조</span>
+        </div>
+        <div class="transcript-box" id="transcriptBox">
+          <span style="color: var(--text-sub); font-size: 13px;">발표 연습을 시작하면 내가 말한 내용이 실시간으로 받아적히며 습관어가 표시됩니다.</span>
+        </div>
+      </div>
+
+      <!-- 통계 항목 + 상태 배지 -->
+      <div class="stat-list">
+        <div class="stat-item">
+          <span class="label">🤫 5초 이상 정적 횟수</span>
+          <div class="stat-right">
+            <span class="status-pill" id="silenceBadge"></span>
+            <span class="value" id="silenceText">- 회</span>
+          </div>
+        </div>
+        <div class="stat-item">
+          <span class="label">💬 습관어 사용 횟수</span>
+          <div class="stat-right">
+            <span class="status-pill" id="fillerBadge"></span>
+            <span class="value" id="fillerText">- 회</span>
+          </div>
+        </div>
+        <div class="stat-item">
+          <span class="label">⏱️ 말 빠르기 감지</span>
+          <div class="stat-right">
+            <span class="status-pill" id="wpmBadge"></span>
+            <span class="value" id="wpmText">- cpm</span>
+          </div>
+        </div>
+        <div class="stat-item" id="scriptMatchRow" style="display:none;">
+          <span class="label">📋 준비 원고 일치율</span>
+          <div class="stat-right">
+            <span class="status-pill" id="matchBadge"></span>
+            <span class="value" id="matchText">- %</span>
+          </div>
+        </div>
+        <div class="stat-item" style="background: var(--primary-light); border-color: var(--primary-border);">
+          <span class="label" style="color: var(--primary); font-weight: 700;">🏆 발표 종합 점수</span>
+          <div class="stat-right">
+            <span class="status-pill" id="scoreBadge"></span>
+            <span class="value" id="scoreText" style="color: var(--primary); font-size: 18px;">-- 점</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 자주 쓴 습관어 TOP 순위 -->
+      <div class="top-fillers-area" id="topFillersArea">
+        <div class="top-fillers-title">🔍 가장 많이 반복한 습관어 TOP</div>
+        <div class="filler-tags" id="topFillerTags"></div>
+      </div>
+
+      <div style="margin-top: 15px; font-weight: 700; font-size: 13.5px; color: var(--text-main);">💡 AI 종합 피드백</div>
+      <div class="ai-feedback-box" id="aiFeedbackText">
+        연습을 마치면 음성을 분석하여 정적, 습관어, 속도, 원고 일치율, 목표 시간 달성 여부에 대한 피드백이 생성됩니다.
+      </div>
+    </div>
+
+    <!-- 우측 컬럼 -->
+    <div class="right-column">
+      <div class="card">
+        <div class="section-title">
+          <span>📂 이전 발표 연습 내역</span>
+        </div>
+        <div class="history-list" id="historyList">
+          <div style="font-size:12px; color:var(--text-sub); text-align:center; padding:15px;">로그인 시 구글 클라우드에 저장된 기록이 자동 동기화됩니다.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>📊 발표 연습 데이터 & 성장 추이</span>
+        </div>
+        <div class="same-title-container" id="sameTitleContainer">
+          <div style="color: var(--text-sub); text-align: center; padding-top: 60px;">
+            위 내역에서 발표 제목을 선택하면 회차별 점수 변화 그래프와 상세 기록이 표시됩니다.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 사용설명 모달 -->
+  <div class="modal" id="manualModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeManual()">✖</button>
+      <h3 style="color: var(--text-main); margin-top: 0;">📖 사용자 매뉴얼</h3>
+      <p style="font-size: 13px; line-height: 1.65; color: var(--text-sub);">
+        <b>1. 로그인 / 회원가입:</b> 우측 상단 👤 버튼을 눌러 가입 후 로그인하세요. 비밀번호는 SHA-256으로 암호화되어 안전하게 보호됩니다.<br>
+        <b>2. 목표 시간 & 큐카드:</b> 목표 시간(분)을 입력하면 80% 경과 및 초과를 알려주며, 원고를 미리 입력해 두면 원고 대비 일치율도 측정합니다.<br>
+        <b>3. 실시간 대본 & 음량 체크:</b> 연습 시작 시 집중 모드로 전환되며 마이크 입력 크기와 실시간 받아쓰기, 25종의 습관어 하이라이트가 작동합니다.<br>
+        <b>4. 성장 그래프 & 복습:</b> 우측 내역에서 제목을 선택하면 점수 변화 그래프가 그려지고, 각 회차를 클릭하면 당시 대본과 피드백을 다시 볼 수 있습니다.
+      </p>
+    </div>
+  </div>
+
+  <!-- 로그인 / 회원가입 모달 -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeLogin()">✖</button>
+
+      <div id="loginBoxArea">
+        <div class="tab-menu">
+          <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">로그인</button>
+          <button class="tab-btn" id="tabRegister" onclick="switchTab('register')">회원가입</button>
+        </div>
+
+        <input type="text" id="authUsername" class="auth-input" placeholder="아이디 입력">
+        
+        <div class="password-wrapper">
+          <input type="password" id="authPassword" class="auth-input" placeholder="비밀번호 입력" style="padding-right: 40px;">
+          <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()" id="togglePwBtn" title="비밀번호 확인">🔒</button>
+        </div>
+
+        <button class="social-btn" id="authSubmitBtn" onclick="submitAuth()">
+          🔑 로그인
+        </button>
+      </div>
+
+      <div id="userInfoArea" style="display:none; text-align:center; margin-top: 15px;">
+        <p id="loggedInUserEmail" style="font-weight:bold; font-size:14px; color:var(--primary);"></p>
+        <button class="logout-btn" onclick="logout()">로그아웃</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 본인의 Google Apps Script 배포 URL
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbx2_uF83-IXpNJSf5A2g2LKRSZQbEAOKBdtiRk_fUGUfRLPxGwjawlU0wm0s6CnGXY9/exec";
+
+    // 한국어 대표 발표 습관어(말버릇) 25종
+    const FILLER_WORDS = [
+      "그러니까", "어떻게 보면", "그니까", "뭐랄까", "솔직히", "그런데", "그래서", "약간", "조금", "뭔가", "뭐지", "사실", "저기", "그게", "이제", "근데", "아니", "으음", "어어", "음", "어", "아", "그", "저", "막", "좀"
+    ];
+
+    let currentTab = 'login';
+    let isRecording = false;
+    let recognition;
+    let timerInterval;
+    let silenceCheckInterval;
+    let startTime;
+    let lastSpeechTime;
+    let silenceCount = 0;
+    let finalTranscript = "";
+    let interimTranscript = "";
+    let allHistoryData = [];
+
+    // 오디오 마이크 음량 시각화용 변수
+    let audioContext;
+    let analyser;
+    let microphoneStream;
+    let volumeAnimId;
+
+    // 브라우저 음성 인식 지원 여부 체크
+    if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      document.getElementById('browserBanner').style.display = 'flex';
+    }
+
+    // 다크 모드 초기화 및 토글
+    function initTheme() {
+      if (localStorage.getItem('dark_mode') === 'true') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeToggleBtn').innerText = '☀️ 라이트모드';
+      }
+    }
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem('dark_mode', isDark);
+      document.getElementById('themeToggleBtn').innerText = isDark ? '☀️ 라이트모드' : '🌙 다크모드';
+    }
+
+    // 내 원고 접기/펼치기
+    function togglePrepScript() {
+      const content = document.getElementById('prepScriptContent');
+      const arrow = document.getElementById('prepArrow');
+      const isOpen = content.classList.toggle('open');
+      arrow.innerText = isOpen ? '▲ 접기' : '▼ 펼치기';
+    }
+
+    function openLogin() { document.getElementById('loginModal').style.display = 'flex'; }
+    function closeLogin() { document.getElementById('loginModal').style.display = 'none'; }
+    function openManual() { document.getElementById('manualModal').style.display = 'flex'; }
+    function closeManual() { document.getElementById('manualModal').style.display = 'none'; }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+      document.getElementById('authSubmitBtn').innerText = tab === 'login' ? '🔑 로그인' : '📝 회원가입 신청';
+    }
+
+    function togglePasswordVisibility() {
+      const pwInput = document.getElementById('authPassword');
+      const toggleBtn = document.getElementById('togglePwBtn');
+      if (pwInput.type === 'password') {
+        pwInput.type = 'text';
+        toggleBtn.innerText = '🔓';
+      } else {
+        pwInput.type = 'password';
+        toggleBtn.innerText = '🔒';
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // 대본 내 습관어 하이라이트 HTML 반환
+    function getHighlightedHtml(text) {
+      if (!text) return "";
+      const sortedFillers = [...FILLER_WORDS].sort((a, b) => b.length - a.length);
+      const pattern = new RegExp(`(^|\\s)(${sortedFillers.join('|')})(?=[\\s,.?!]|$)`, 'g');
+      return escapeHtml(text).replace(pattern, '$1<span class="filler-mark">$2</span>');
+    }
+
+    function renderTranscriptWithHighlight(finalStr, interimStr = "") {
+      const box = document.getElementById('transcriptBox');
+      if (!finalStr && !interimStr) {
+        box.innerHTML = '<span style="color: var(--text-sub); font-size: 13px;">음성을 인식하고 있습니다. 편하게 발표를 시작하세요...</span>';
+        return;
+      }
+
+      const highlightedFinal = getHighlightedHtml(finalStr);
+      const safeInterim = interimStr ? ` <span class="interim-text">${escapeHtml(interimStr)}</span>` : '';
+
+      box.innerHTML = highlightedFinal + safeInterim;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // 상위 습관어 빈도 분석 및 표시
+    function analyzeTopFillers(speech) {
+      const area = document.getElementById('topFillersArea');
+      const tagsContainer = document.getElementById('topFillerTags');
+      if (!speech) {
+        area.style.display = 'none';
+        return;
+      }
+
+      const sortedFillers = [...FILLER_WORDS].sort((a, b) => b.length - a.length);
+      const pattern = new RegExp(`(^|\\s)(${sortedFillers.join('|')})(?=[\\s,.?!]|$)`, 'g');
+      const counts = {};
+      let match;
+
+      while ((match = pattern.exec(speech)) !== null) {
+        const word = match[2];
+        counts[word] = (counts[word] || 0) + 1;
+      }
+
+      const sortedEntries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      if (sortedEntries.length === 0) {
+        area.style.display = 'none';
+        return;
+      }
+
+      tagsContainer.innerHTML = sortedEntries
+        .map(([word, cnt]) => `<span class="filler-tag">'${escapeHtml(word)}' ${cnt}회</span>`)
+        .join('');
+      area.style.display = 'block';
+    }
+
+    // 준비 원고 대비 일치율 계산 (키워드 교집합 기반)
+    function calculateScriptMatch(refScript, spokenSpeech) {
+      const cleanWords = (str) => str
+        .replace(/[^\w\s가-힣]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length >= 2);
+
+      const refWords = cleanWords(refScript);
+      if (refWords.length === 0) return null;
+
+      const spokenSet = new Set(cleanWords(spokenSpeech));
+      let matched = 0;
+      refWords.forEach(w => {
+        if (spokenSet.has(w)) matched++;
+      });
+
+      return Math.min(100, Math.round((matched / refWords.length) * 100));
+    }
+
+    // 상태 배지 업데이트 도우미
+    function setBadge(id, type, text) {
+      const el = document.getElementById(id);
+      el.className = `status-pill pill-${type}`;
+      el.innerText = text;
+    }
+
+    // 마이크 실시간 음량 게이지 시작/종료
+    async function startMicMeter() {
+      try {
+        microphoneStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioContext.createMediaStreamSource(microphoneStream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        document.getElementById('micMeterWrap').style.display = 'flex';
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        const fillEl = document.getElementById('micMeterFill');
+
+        function updateMeter() {
+          if (!isRecording) return;
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          const avg = sum / dataArray.length;
+          const pct = Math.min(100, Math.round((avg / 75) * 100));
+          fillEl.style.width = `${pct}%`;
+          volumeAnimId = requestAnimationFrame(updateMeter);
+        }
+        updateMeter();
+      } catch (e) {
+        console.warn("음량 게이지 권한 생략:", e);
+      }
+    }
+
+    function stopMicMeter() {
+      if (volumeAnimId) cancelAnimationFrame(volumeAnimId);
+      if (microphoneStream) {
+        microphoneStream.getTracks().forEach(track => track.stop());
+        microphoneStream = null;
+      }
+      if (audioContext && audioContext.state !== 'closed') {
+        audioContext.close();
+      }
+      document.getElementById('micMeterWrap').style.display = 'none';
+      document.getElementById('micMeterFill').style.width = '0%';
+    }
+
+    // 로그인 / 회원가입 통신
+    async function submitAuth() {
+      const u = document.getElementById('authUsername').value.trim();
+      const p = document.getElementById('authPassword').value.trim();
+
+      if(!u || !p) { alert('아이디와 비밀번호를 모두 입력하세요.'); return; }
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'cors',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: currentTab, username: u, password: p })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          if (currentTab === 'register') {
+            alert(data.message);
+            switchTab('login');
+          } else {
+            localStorage.setItem('user_id', data.username);
+            updateUserUI();
+            closeLogin();
+            fetchHistoryFromCloud();
+          }
+        } else {
+          alert(data.message || '인증에 실패했습니다.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('서버 통신 오류가 발생했습니다. GAS URL 및 배포 권한을 확인하세요.');
+      }
+    }
+
+    function updateUserUI() {
+      const user = localStorage.getItem('user_id');
+      const avatar = document.getElementById('userAvatarBtn');
+      const infoArea = document.getElementById('userInfoArea');
+      const loginArea = document.getElementById('loginBoxArea');
+
+      if (user) {
+        avatar.innerText = user.slice(0, 2).toUpperCase();
+        loginArea.style.display = 'none';
+        infoArea.style.display = 'block';
+        document.getElementById('loggedInUserEmail').innerText = `접속된 계정: ${user}`;
+      } else {
+        avatar.innerText = '👤';
+        loginArea.style.display = 'block';
+        infoArea.style.display = 'none';
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('user_id');
+      updateUserUI();
+      document.getElementById('historyList').innerHTML = '<div style="font-size:12px; color:var(--text-sub); text-align:center; padding:15px;">로그인 시 기록이 동기화됩니다.</div>';
+      document.getElementById('sameTitleContainer').innerHTML = '<div style="color: var(--text-sub); text-align: center; padding-top: 60px;">선택된 발표 데이터가 없습니다.</div>';
+      closeLogin();
+    }
+
+    async function fetchHistoryFromCloud() {
+      const userId = localStorage.getItem('user_id');
+      if (!userId) return;
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'cors',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getHistory', userId: userId })
+        });
+        const data = await res.json();
+        if (data.history) {
+          allHistoryData = data.history;
+          renderHistoryList(data.history);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderHistoryList(history) {
+      const listEl = document.getElementById('historyList');
+      if (!history || history.length === 0) {
+        listEl.innerHTML = '<div style="font-size:12px; color:var(--text-sub); text-align:center; padding:15px;">저장된 이전 발표 연습 내역이 없습니다.</div>';
+        return;
+      }
+
+      const titleGroups = {};
+      history.forEach(item => {
+        if (!titleGroups[item.title]) titleGroups[item.title] = [];
+        titleGroups[item.title].push(item);
+      });
+
+      listEl.innerHTML = '';
+      Object.keys(titleGroups).forEach(title => {
+        const count = titleGroups[title].length;
+        const div = document.createElement('div');
+        div.className = 'history-item';
+
+        const titleDiv = document.createElement('div');
+        titleDiv.style.flex = '1';
+        titleDiv.style.cursor = 'pointer';
+        titleDiv.innerHTML = `<strong>📌 ${escapeHtml(title)}</strong> <span style="font-size: 11px; color: var(--primary); margin-left: 6px; font-weight:700;">(${count}회 연습)</span>`;
+        titleDiv.addEventListener('click', () => selectTitleHistory(title));
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-btn';
+        delBtn.title = '이 제목의 전체 내역 삭제';
+        delBtn.innerText = '🗑️ 삭제';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteTitleHistory(title);
+        });
+
+        div.appendChild(titleDiv);
+        div.appendChild(delBtn);
+        listEl.appendChild(div);
+      });
+    }
+
+    async function deleteTitleHistory(title) {
+      if(!confirm(`'${title}' 발표의 모든 연습 내역을 삭제하시겠습니까?`)) return;
+      const userId = localStorage.getItem('user_id') || 'guest';
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'cors',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'deleteTitleGroup', userId: userId, title: title })
+        });
+        const data = await res.json();
+        if(data.success) {
+          allHistoryData = data.history;
+          renderHistoryList(allHistoryData);
+          document.getElementById('sameTitleContainer').innerHTML = '<div style="color: var(--text-sub); text-align: center; padding-top: 60px;">선택된 발표 데이터가 없습니다.</div>';
+        }
+      } catch(e) {
+        console.error(e);
+        alert('삭제 중 오류가 발생했습니다.');
+      }
+    }
+
+    async function deleteSingleRecord(targetRecord) {
+      if(!confirm('이 회차의 발표 연습 데이터를 삭제하시겠습니까?')) return;
+      const userId = localStorage.getItem('user_id') || 'guest';
+
+      const targetIndex = allHistoryData.findIndex(item => 
+        item.title === targetRecord.title && 
+        item.date === targetRecord.date && 
+        item.score === targetRecord.score
+      );
+
+      if(targetIndex === -1) return;
+
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'cors',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete', userId: userId, index: targetIndex })
+        });
+        const data = await res.json();
+        if(data.success) {
+          allHistoryData = data.history;
+          renderHistoryList(allHistoryData);
+          selectTitleHistory(targetRecord.title);
+        }
+      } catch(e) {
+        console.error(e);
+        alert('삭제 처리 중 오류가 발생했습니다.');
+      }
+    }
+
+    // 회차별 점수 변화 추이 SVG 그래프 생성
+    function buildScoreChartHtml(recordsChronological) {
+      if (recordsChronological.length < 2) return '';
+
+      const width = 360;
+      const height = 95;
+      const padX = 24;
+      const padY = 18;
+      const plotW = width - padX * 2;
+      const plotH = height - padY * 2;
+
+      const points = recordsChronological.map((item, idx) => {
+        const x = padX + (plotW * idx) / (recordsChronological.length - 1);
+        const score = Math.max(0, Math.min(100, Number(item.score) || 0));
+        const y = padY + plotH - (score / 100) * plotH;
+        return { x, y, score, round: idx + 1 };
+      });
+
+      const polylinePoints = points.map(p => `${p.x},${p.y}`).join(' ');
+      const circles = points.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />
+        <text x="${p.x}" y="${p.y - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="#2563eb">${p.score}점</text>
+        <text x="${p.x}" y="${height - 2}" text-anchor="middle" font-size="9.5" fill="#64748b">${p.round}회</text>
+      `).join('');
+
+      return `
+        <div class="chart-card">
+          <div class="chart-label">
+            <span>📈 회차별 발표 점수 성장 그래프</span>
+            <span>총 ${recordsChronological.length}회 누적</span>
+          </div>
+          <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:95px; overflow:visible;">
+            <line x1="${padX}" y1="${padY}" x2="${width - padX}" y2="${padY}" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="${padX}" y1="${padY + plotH}" x2="${width - padX}" y2="${padY + plotH}" stroke="#e2e8f0" />
+            <polyline fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
+            ${circles}
+          </svg>
+        </div>
+      `;
+    }
+
+    function selectTitleHistory(title) {
+      const container = document.getElementById('sameTitleContainer');
+      const filtered = allHistoryData.filter(item => item.title === title);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-sub); text-align:center; padding-top:40px;">데이터가 없습니다.</div>';
+        return;
+      }
+
+      const chronological = [...filtered].reverse();
+      const chartHtml = buildScoreChartHtml(chronological);
+
+      container.innerHTML = `
+        <div style="font-weight:bold; margin-bottom:10px; color:var(--primary); font-size:14px;">[ ${escapeHtml(title)} ] 회차별 변화 기록</div>
+        ${chartHtml}
+      `;
+      
+      filtered.forEach((item, index) => {
+        const roundNum = filtered.length - index;
+        const durSec = item.duration || 0;
+        const m = String(Math.floor(durSec / 60)).padStart(2, '0');
+        const s = String(Math.floor(durSec % 60)).padStart(2, '0');
+        const timeStr = durSec > 0 ? `${m}분 ${s}초` : '기록 없음';
+
+        const subDiv = document.createElement('div');
+        subDiv.className = 'sub-item';
+        subDiv.title = '클릭하면 당시 AI 피드백과 대본을 펼쳐 볼 수 있습니다';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'sub-item-top';
+        topRow.innerHTML = `
+          <div>
+            <span style="font-weight:700; color:var(--text-main);">${roundNum}회차 연습</span>
+            <span style="font-size:11px; color:var(--text-sub); margin-left:6px;">(${escapeHtml(item.date || '')})</span>
+            <div style="font-size:12px; color:var(--text-sub); margin-top:3px;">
+              ⏱️ ${timeStr} | 🤫 정적 ${item.silenceCount || 0}회 | 💬 습관어 ${item.fillerCount || 0}회
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="font-weight:800; font-size:16px; color:var(--primary);">${item.score}점</div>
+          </div>
+        `;
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-btn';
+        delBtn.title = '해당 회차 삭제';
+        delBtn.innerText = '🗑️';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteSingleRecord(item);
+        });
+        topRow.lastElementChild.appendChild(delBtn);
+
+        const detailDiv = document.createElement('div');
+        detailDiv.className = 'sub-item-detail';
+        const speechPreview = item.speech 
+          ? `<div class="saved-speech-box"><b>📝 당시 대본:</b><br>${getHighlightedHtml(item.speech)}</div>` 
+          : '';
+        detailDiv.innerHTML = `
+          <div><b>💡 AI 피드백:</b> ${escapeHtml(item.aiFeedback || '저장된 피드백이 없습니다.')}</div>
+          ${speechPreview}
+        `;
+
+        subDiv.addEventListener('click', () => {
+          detailDiv.classList.toggle('open');
+        });
+
+        subDiv.appendChild(topRow);
+        subDiv.appendChild(detailDiv);
+        container.appendChild(subDiv);
+      });
+    }
+
+    // 음성 인식 초기화
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'ko-KR';
+
+      recognition.onresult = (event) => {
+        let newInterim = "";
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          const transcriptChunk = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += (finalTranscript ? " " : "") + transcriptChunk.trim();
+          } else {
+            newInterim += transcriptChunk;
+          }
+        }
+        interimTranscript = newInterim;
+        lastSpeechTime = Date.now();
+        renderTranscriptWithHighlight(finalTranscript, interimTranscript);
+      };
+
+      recognition.onend = () => {
+        if (isRecording) {
+          try { recognition.start(); } catch (e) {}
+        }
+      };
+    }
+
+    const recordBtn = document.getElementById('recordBtn');
+    const recordBtnText = document.getElementById('recordBtnText');
+    const recDot = document.getElementById('recDot');
+
+    recordBtn.addEventListener('click', () => {
+      if (!isRecording) {
+        const titleInput = document.getElementById('presentationTitle').value.trim();
+        if(!titleInput) {
+          alert('발표 제목을 먼저 입력해 주세요!');
+          return;
+        }
+
+        finalTranscript = "";
+        interimTranscript = "";
+        silenceCount = 0;
+        startTime = Date.now();
+        lastSpeechTime = Date.now();
+        
+        const timerBadge = document.getElementById('timerDisplay');
+        timerBadge.className = 'timer-badge';
+        timerBadge.innerText = '00:00';
+        renderTranscriptWithHighlight("", "");
+
+        const targetMin = parseInt(document.getElementById('targetMinutes').value, 10) || 0;
+        const targetSec = targetMin * 60;
+
+        if (recognition) recognition.start();
+        isRecording = true;
+        document.body.classList.add('zen-active');
+        recDot.style.display = 'inline-block';
+        recordBtnText.innerText = "연습 종료 및 분석하기";
+        recordBtn.style.background = "var(--danger)";
+        document.getElementById('statusText').innerText = "집중 모드 활성화 — 편하게 발표를 진행하세요!";
+        startMicMeter();
+
+        timerInterval = setInterval(() => {
+          const sec = Math.floor((Date.now() - startTime) / 1000);
+          const m = String(Math.floor(sec / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+
+          if (targetSec > 0) {
+            const tm = String(Math.floor(targetSec / 60)).padStart(2, '0');
+            const ts = String(targetSec % 60).padStart(2, '0');
+            timerBadge.innerText = `${m}:${s} / ${tm}:${ts}`;
+
+            if (sec > targetSec) {
+              timerBadge.className = 'timer-badge overtime';
+              document.getElementById('statusText').innerText = "🚨 목표 발표 시간을 초과했습니다! 마무리 멘트를 정리하세요.";
+            } else if (sec >= targetSec * 0.8) {
+              timerBadge.className = 'timer-badge warning';
+              document.getElementById('statusText').innerText = "⚠️ 목표 시간의 80%가 지났습니다. 결론을 준비하세요.";
+            }
+          } else {
+            timerBadge.innerText = `${m}:${s}`;
+          }
+        }, 1000);
+
+        let silenceThresholdMet = false;
+        silenceCheckInterval = setInterval(() => {
+          if (Date.now() - lastSpeechTime >= 5000) {
+            if (!silenceThresholdMet) {
+              silenceCount++;
+              silenceThresholdMet = true;
+            }
+          } else {
+            silenceThresholdMet = false;
+          }
+        }, 500);
+
+      } else {
+        isRecording = false;
+        document.body.classList.remove('zen-active');
+        recDot.style.display = 'none';
+        stopMicMeter();
+
+        if (recognition) recognition.stop();
+        clearInterval(timerInterval);
+        clearInterval(silenceCheckInterval);
+
+        const completeSpeech = (finalTranscript + " " + interimTranscript).trim();
+        renderTranscriptWithHighlight(completeSpeech, "");
+        analyzeTopFillers(completeSpeech);
+
+        // 준비 원고 일치율 계산
+        const refScript = document.getElementById('referenceScript').value.trim();
+        const matchPct = calculateScriptMatch(refScript, completeSpeech);
+        const matchRow = document.getElementById('scriptMatchRow');
+        if (matchPct !== null) {
+          matchRow.style.display = 'flex';
+          document.getElementById('matchText').innerText = `${matchPct} %`;
+          if (matchPct >= 75) setBadge('matchBadge', 'good', '우수');
+          else if (matchPct >= 45) setBadge('matchBadge', 'warn', '보통');
+          else setBadge('matchBadge', 'bad', '보완 필요');
+        } else {
+          matchRow.style.display = 'none';
+        }
+
+        recordBtn.disabled = true;
+        recordBtnText.innerText = "⏳ AI 분석 진행 중...";
+        recordBtn.style.background = "var(--primary)";
+
+        const duration = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
+        const targetMin = parseInt(document.getElementById('targetMinutes').value, 10) || 0;
+        sendToGAS(completeSpeech, duration, silenceCount, targetMin * 60);
+      }
+    });
+
+    async function sendToGAS(speech, duration, silenceCount, targetSeconds) {
+      const title = document.getElementById('presentationTitle').value;
+      const userId = localStorage.getItem('user_id') || 'guest';
+
+      try {
+        const response = await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'cors',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: "analyze",
+            userId: userId,
+            title: title,
+            speech: speech,
+            duration: duration,
+            silenceCount: silenceCount,
+            targetSeconds: targetSeconds
+          })
+        });
+
+        const data = await response.json();
+        const sCount = data.silenceCount || 0;
+        const fCount = data.fillerCount || 0;
+        const wpm = data.wpm || 0;
+        const score = data.score || 0;
+
+        document.getElementById('silenceText').innerText = `${sCount} 회`;
+        document.getElementById('fillerText').innerText = `${fCount} 회`;
+        document.getElementById('wpmText').innerText = `${wpm} cpm`;
+        document.getElementById('scoreText').innerText = `${score} 점`;
+        document.getElementById('aiFeedbackText').innerText = data.aiFeedback || "분석 완료!";
+
+        // 상태 배지 부여
+        if (sCount === 0) setBadge('silenceBadge', 'good', '매끄러움');
+        else if (sCount <= 2) setBadge('silenceBadge', 'warn', '주의');
+        else setBadge('silenceBadge', 'bad', '잦은 멈춤');
+
+        if (fCount <= 1) setBadge('fillerBadge', 'good', '깔끔함');
+        else if (fCount <= 4) setBadge('fillerBadge', 'warn', '보통');
+        else setBadge('fillerBadge', 'bad', '습관어 다수');
+
+        if (wpm >= 220 && wpm <= 450) setBadge('wpmBadge', 'good', '적정 속도');
+        else if (wpm > 0) setBadge('wpmBadge', 'warn', wpm < 220 ? '다소 느림' : '다소 빠름');
+
+        if (score >= 85) setBadge('scoreBadge', 'good', '최우수');
+        else if (score >= 65) setBadge('scoreBadge', 'warn', '양호');
+        else setBadge('scoreBadge', 'bad', '연습 필요');
+
+        if (data.history) {
+          allHistoryData = data.history;
+          renderHistoryList(allHistoryData);
+          selectTitleHistory(title);
+        }
+
+      } catch (err) {
+        console.error(err);
+        alert("분석 중 오류가 발생했습니다. GAS URL을 확인해 주세요.");
+      } finally {
+        recordBtn.disabled = false;
+        recordBtnText.innerText = "🎤 발표 연습 시작하기";
+        document.getElementById('statusText').innerText = "";
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    initTheme();
+    updateUserUI();
+    fetchHistoryFromCloud();
+  </script>
+</body>
+</html>
